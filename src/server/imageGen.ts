@@ -393,9 +393,11 @@ export const generateImageWithFalFlux = async (
       throw new Error('No image URL from Flux');
     }
 
-    imageInputs = rawImageUrls
-      .filter((image) => !image.error && image.signedUrl)
-      .map((image) => reformatSignedUrl(image.signedUrl));
+    imageInputs = rawImageUrls.flatMap((image) =>
+      !image.error && image.signedUrl
+        ? [reformatSignedUrl(image.signedUrl)]
+        : [],
+    );
   }
 
   if (imageInputs.length > 0) {

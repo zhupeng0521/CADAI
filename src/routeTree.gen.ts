@@ -36,6 +36,7 @@ import { Route as ApiJacksonPollockSplatRouteImport } from './routes/api/jackson
 import { Route as LayoutShareIdRouteImport } from './routes/_layout/share/$id'
 import { Route as LayoutAuthSubscriptionRouteImport } from './routes/_layout/_auth/subscription'
 import { Route as LayoutAuthSettingsRouteImport } from './routes/_layout/_auth/settings'
+import { Route as LayoutAuthModelConfigsRouteImport } from './routes/_layout/_auth/model-configs'
 import { Route as LayoutAuthHistoryRouteImport } from './routes/_layout/_auth/history'
 import { Route as LayoutAuthEditorIdRouteImport } from './routes/_layout/_auth/editor/$id'
 
@@ -172,6 +173,11 @@ const LayoutAuthSettingsRoute = LayoutAuthSettingsRouteImport.update({
   path: '/settings',
   getParentRoute: () => LayoutAuthRoute,
 } as any)
+const LayoutAuthModelConfigsRoute = LayoutAuthModelConfigsRouteImport.update({
+  id: '/model-configs',
+  path: '/model-configs',
+  getParentRoute: () => LayoutAuthRoute,
+} as any)
 const LayoutAuthHistoryRoute = LayoutAuthHistoryRouteImport.update({
   id: '/history',
   path: '/history',
@@ -206,6 +212,7 @@ export interface FileRoutesByFullPath {
   '/api/prompt-generator': typeof ApiPromptGeneratorRoute
   '/api/title-generator': typeof ApiTitleGeneratorRoute
   '/history': typeof LayoutAuthHistoryRoute
+  '/model-configs': typeof LayoutAuthModelConfigsRoute
   '/settings': typeof LayoutAuthSettingsRoute
   '/subscription': typeof LayoutAuthSubscriptionRoute
   '/share/$id': typeof LayoutShareIdRoute
@@ -235,6 +242,7 @@ export interface FileRoutesByTo {
   '/api/prompt-generator': typeof ApiPromptGeneratorRoute
   '/api/title-generator': typeof ApiTitleGeneratorRoute
   '/history': typeof LayoutAuthHistoryRoute
+  '/model-configs': typeof LayoutAuthModelConfigsRoute
   '/settings': typeof LayoutAuthSettingsRoute
   '/subscription': typeof LayoutAuthSubscriptionRoute
   '/share/$id': typeof LayoutShareIdRoute
@@ -267,6 +275,7 @@ export interface FileRoutesById {
   '/api/title-generator': typeof ApiTitleGeneratorRoute
   '/_layout/': typeof LayoutIndexRoute
   '/_layout/_auth/history': typeof LayoutAuthHistoryRoute
+  '/_layout/_auth/model-configs': typeof LayoutAuthModelConfigsRoute
   '/_layout/_auth/settings': typeof LayoutAuthSettingsRoute
   '/_layout/_auth/subscription': typeof LayoutAuthSubscriptionRoute
   '/_layout/share/$id': typeof LayoutShareIdRoute
@@ -298,6 +307,7 @@ export interface FileRouteTypes {
     | '/api/prompt-generator'
     | '/api/title-generator'
     | '/history'
+    | '/model-configs'
     | '/settings'
     | '/subscription'
     | '/share/$id'
@@ -327,6 +337,7 @@ export interface FileRouteTypes {
     | '/api/prompt-generator'
     | '/api/title-generator'
     | '/history'
+    | '/model-configs'
     | '/settings'
     | '/subscription'
     | '/share/$id'
@@ -358,6 +369,7 @@ export interface FileRouteTypes {
     | '/api/title-generator'
     | '/_layout/'
     | '/_layout/_auth/history'
+    | '/_layout/_auth/model-configs'
     | '/_layout/_auth/settings'
     | '/_layout/_auth/subscription'
     | '/_layout/share/$id'
@@ -580,6 +592,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof LayoutAuthSettingsRouteImport
       parentRoute: typeof LayoutAuthRoute
     }
+    '/_layout/_auth/model-configs': {
+      id: '/_layout/_auth/model-configs'
+      path: '/model-configs'
+      fullPath: '/model-configs'
+      preLoaderRoute: typeof LayoutAuthModelConfigsRouteImport
+      parentRoute: typeof LayoutAuthRoute
+    }
     '/_layout/_auth/history': {
       id: '/_layout/_auth/history'
       path: '/history'
@@ -599,6 +618,7 @@ declare module '@tanstack/react-router' {
 
 interface LayoutAuthRouteChildren {
   LayoutAuthHistoryRoute: typeof LayoutAuthHistoryRoute
+  LayoutAuthModelConfigsRoute: typeof LayoutAuthModelConfigsRoute
   LayoutAuthSettingsRoute: typeof LayoutAuthSettingsRoute
   LayoutAuthSubscriptionRoute: typeof LayoutAuthSubscriptionRoute
   LayoutAuthEditorIdRoute: typeof LayoutAuthEditorIdRoute
@@ -606,6 +626,7 @@ interface LayoutAuthRouteChildren {
 
 const LayoutAuthRouteChildren: LayoutAuthRouteChildren = {
   LayoutAuthHistoryRoute: LayoutAuthHistoryRoute,
+  LayoutAuthModelConfigsRoute: LayoutAuthModelConfigsRoute,
   LayoutAuthSettingsRoute: LayoutAuthSettingsRoute,
   LayoutAuthSubscriptionRoute: LayoutAuthSubscriptionRoute,
   LayoutAuthEditorIdRoute: LayoutAuthEditorIdRoute,

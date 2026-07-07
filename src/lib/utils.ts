@@ -2,6 +2,7 @@ import { clsx, type ClassValue } from 'clsx';
 import { twMerge } from 'tailwind-merge';
 import { Parameter } from '@shared/types';
 import { ModelConfig } from '../types/misc.ts';
+import { BUILT_IN_PARAMETRIC_MODELS } from '@shared/modelConfig';
 
 export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));
@@ -235,62 +236,17 @@ export function getInitials(fullName: string | null) {
   return 'U';
 }
 
-export const PARAMETRIC_MODELS: ModelConfig[] = [
-  {
-    id: 'google/gemini-3.1-pro-preview',
-    name: 'Gemini 3.1 Pro',
-    description: 'Latest Google model with excellent multi-modal capabilities',
-    provider: 'Google',
-    supportsTools: true,
-    supportsThinking: true,
-    supportsVision: true,
-  },
-  {
-    id: 'anthropic/claude-fable-5',
-    name: 'Claude Fable 5',
-    description: 'Most capable Anthropic model; best reasoning at highest cost',
-    provider: 'Anthropic',
-    supportsTools: true,
-    supportsThinking: true,
-    supportsVision: true,
-  },
-  {
-    id: 'anthropic/claude-opus-4.8',
-    name: 'Claude Opus 4.8',
-    description: 'Powerful Anthropic model for complex reasoning',
-    provider: 'Anthropic',
-    supportsTools: true,
-    supportsThinking: true,
-    supportsVision: true,
-  },
-  {
-    id: 'anthropic/claude-sonnet-5',
-    name: 'Claude Sonnet 5',
-    description: 'Frontier Anthropic model balancing speed and reasoning',
-    provider: 'Anthropic',
-    supportsTools: true,
-    supportsThinking: true,
-    supportsVision: true,
-  },
-  {
-    id: 'openai/gpt-5.5',
-    name: 'GPT-5.5',
-    description: 'Latest OpenAI model for reliable CAD generation',
-    provider: 'OpenAI',
-    supportsTools: true,
-    supportsThinking: true,
-    supportsVision: true,
-  },
-  {
-    id: 'z-ai/glm-5.2',
-    name: 'GLM 5.2',
-    description: 'Z.AI model with strong agentic coding and reasoning',
-    provider: 'Z.AI',
-    supportsTools: true,
-    supportsThinking: true,
-    supportsVision: false,
-  },
-];
+export const PARAMETRIC_MODELS: ModelConfig[] = BUILT_IN_PARAMETRIC_MODELS.map(
+  (model) => ({
+    id: model.modelId,
+    name: model.displayName,
+    description: model.description,
+    provider: model.provider,
+    supportsTools: model.supportsTools,
+    supportsThinking: model.supportsThinking,
+    supportsVision: model.supportsVision,
+  }),
+);
 
 export const CREATIVE_MODELS: ModelConfig[] = [
   {

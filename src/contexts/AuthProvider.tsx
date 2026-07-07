@@ -7,6 +7,12 @@ import posthog from 'posthog-js';
 import { AuthContext, type BillingStatus, getLevel } from './AuthContext';
 import { apiJson } from '@/services/api';
 import { z } from 'zod';
+import {
+  LOCAL_AUTH_ENABLED,
+  LOCAL_BILLING_STATUS,
+  LOCAL_SESSION,
+  LOCAL_USER,
+} from '@/config/localMode';
 
 // Build an absolute, same-frontend redirect URL for Supabase auth emails / OAuth.
 // Uses the current origin + Vite base path so links return to whichever frontend
@@ -17,23 +23,6 @@ function getAppRedirectUrl(path: string) {
 
   return `${window.location.origin}${basePath}${path}`;
 }
-
-const LOCAL_BILLING_STATUS: BillingStatus = {
-  user: { hasTrialed: false },
-  subscription: {
-    level: 'pro',
-    status: 'active',
-    currentPeriodEnd: new Date(
-      Date.now() + 365 * 24 * 60 * 60 * 1000,
-    ).toISOString(),
-  },
-  tokens: {
-    free: 1_000_000,
-    subscription: 1_000_000,
-    purchased: 1_000_000,
-    total: 3_000_000,
-  },
-};
 
 const billingStatusSchema = z.object({
   user: z.object({ hasTrialed: z.boolean() }),
@@ -67,6 +56,37 @@ const ensurePermission = async () => {
 };
 
 export function AuthProvider({ children }: { children: React.ReactNode }) {
+  return LOCAL_AUTH_ENABLED ? (
+    <LocalAuthProvider>{children}</LocalAuthProvider>
+  ) : (
+    <RemoteAuthProvider>{children}</RemoteAuthProvider>
+  );
+}
+
+function LocalAuthProvider({ children }: { children: React.ReactNode }) {
+  const noop = async () => {};
+  return (
+    <AuthContext.Provider
+      value={{
+        session: LOCAL_SESSION,
+        user: LOCAL_USER,
+        billing: LOCAL_BILLING_STATUS,
+        isLoading: false,
+        signIn: noop,
+        signUp: noop,
+        signInWithMagicLink: noop,
+        verifyOtp: noop,
+        signOut: noop,
+        resetPassword: noop,
+        updatePassword: noop,
+      }}
+    >
+      {children}
+    </AuthContext.Provider>
+  );
+}
+
+function RemoteAuthProvider({ children }: { children: React.ReactNode }) {
   const [session, setSession] = useState<Session | null>(
     typeof window === 'undefined'
       ? null

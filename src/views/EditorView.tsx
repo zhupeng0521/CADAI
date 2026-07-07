@@ -31,6 +31,7 @@ import {
   useChangeRatingMutation,
   useMessagesQuery,
 } from '@/services/messageService';
+import { useParametricModelSelectorConfigs } from '@/services/modelConfigService';
 import type { DxfExporter } from '@/utils/downloadUtils';
 import type { AppUIMessage } from '@shared/chatAi';
 import {
@@ -45,6 +46,7 @@ import type {
   Parameter,
   ParametricArtifact,
 } from '@shared/types';
+import { DEFAULT_PARAMETRIC_MODEL_ID } from '@shared/modelConfig';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useNavigate, useParams } from '@tanstack/react-router';
 import { Loader2, Share } from 'lucide-react';
@@ -186,13 +188,14 @@ function ConversationEditor() {
   const queryClient = useQueryClient();
   const navigate = useNavigate();
   const totalTokens = billing?.tokens.total ?? 0;
+  const parametricModels = useParametricModelSelectorConfigs();
+  const defaultParametricModel =
+    parametricModels[0]?.id ?? DEFAULT_PARAMETRIC_MODEL_ID;
 
   // ── Per-conversation UI state ───────────────────────────────────────────
   const [model, setModel] = useState<Model>(
     conversation.settings?.model ??
-      (conversation.type === 'creative'
-        ? 'quality'
-        : 'google/gemini-3.1-pro-preview'),
+      (conversation.type === 'creative' ? 'quality' : defaultParametricModel),
   );
   const [activePreview, setActivePreview] = useState<ActivePreview>(null);
   const [parameters, setParameters] = useState<Parameter[]>([]);
@@ -262,6 +265,14 @@ function ConversationEditor() {
   // ── Action handlers — single responsibility: write the DB rows that
   // describe the next tree state, then return whatever ChatSession needs
   // to keep `chat.messages` aligned. ──────────────────────────────────
+  useEffect(() => {
+    if (conversation.type !== 'parametric') return;
+    if (parametricModels.length === 0) return;
+    if (!parametricModels.some((config) => config.id === model)) {
+      updateSelectedModel(parametricModels[0].id);
+    }
+  }, [conversation.type, model, parametricModels, updateSelectedModel]);
+
   const handleSendParts = useCallback(
     async (parts: AppUIMessage['parts']) => {
       if (!user?.id) throw new Error('User must be authenticated');

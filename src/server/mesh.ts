@@ -171,9 +171,7 @@ async function generateMeshImage(
   // and "prior existed but we suppressed it because the user uploaded
   // fresh reference material this turn".
   let priorImageCallIdStatus:
-    | 'threaded'
-    | 'none_available'
-    | 'suppressed_by_fresh_upload';
+    'threaded' | 'none_available' | 'suppressed_by_fresh_upload';
   if (hasFreshUserImages) {
     priorImageCallId = null;
     priorImageCallIdStatus = 'suppressed_by_fresh_upload';
@@ -932,9 +930,11 @@ async function submitMeshJob(
       }
 
       // Filter out any errors and map to just get signedURL, swap out basename for supabase host
-      imageInputs = imageSignedUrls
-        .filter((image) => !image.error && image.signedUrl)
-        .map((image) => reformatSignedUrl(image.signedUrl));
+      imageInputs = imageSignedUrls.flatMap((image) =>
+        !image.error && image.signedUrl
+          ? [reformatSignedUrl(image.signedUrl)]
+          : [],
+      );
 
       if (imageInputs.length === 0) {
         throw new Error('No valid images found for mesh generation');
@@ -1554,9 +1554,11 @@ async function submitPreviewJob(
       }
 
       // Filter out any errors and map to just get signedURL, swap out basename for supabase host
-      imageInputs = imageSignedUrls
-        .filter((image) => !image.error && image.signedUrl)
-        .map((image) => reformatSignedUrl(image.signedUrl));
+      imageInputs = imageSignedUrls.flatMap((image) =>
+        !image.error && image.signedUrl
+          ? [reformatSignedUrl(image.signedUrl)]
+          : [],
+      );
 
       if (imageInputs.length === 0) {
         throw new Error('No valid images found for mesh generation');

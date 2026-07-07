@@ -1,5 +1,6 @@
 import { createAnthropic } from '@ai-sdk/anthropic';
 import { createGoogleGenerativeAI } from '@ai-sdk/google';
+import { createOpenAICompatible } from '@ai-sdk/openai-compatible';
 import { createOpenRouter } from '@openrouter/ai-sdk-provider';
 import { chatTools, type AppUIMessage, type AppTools } from '@shared/chatAi';
 import { cleanAssistantText, getParametricText } from '@shared/parametricParts';
@@ -20,7 +21,6 @@ import {
   type LanguageModelUsage,
   type UIMessageStreamWriter,
 } from 'ai';
-import type { ProviderOptions } from '@ai-sdk/provider-utils';
 import imageType from 'image-type';
 import { z } from 'zod';
 import { billing, BillingClientError } from './billingClient';
@@ -35,6 +35,14 @@ import {
 } from './chatToolPersistence';
 import { handleMeshRequest } from './mesh';
 import { getAnonSupabaseClient } from './supabaseClient';
+import { LOCAL_AUTH_ENABLED, localUser } from './localMode';
+import {
+  buildConfiguredChatModel,
+  loadModelConfigs,
+  resolveModelConfig,
+  type ProviderOptions,
+} from './modelConfig';
+import type { AiModelConfig } from '../../shared/modelConfig.ts';
 
 /**
  * USD list price per **million** tokens, keyed by the same model IDs the
@@ -338,12 +346,19 @@ type ChatProviders = {
   anthropic: () => AnthropicProvider;
   google: () => GoogleProvider;
   openrouter: () => ReturnType<typeof createOpenRouter>;
+  openAICompatible: (
+    config: AiModelConfig,
+  ) => ReturnType<typeof createOpenAICompatible>;
 };
 
 function createChatProviders(): ChatProviders {
   let anthropic: AnthropicProvider | undefined;
   let google: GoogleProvider | undefined;
   let openrouter: ReturnType<typeof createOpenRouter> | undefined;
+  const openAICompatible = new Map<
+    string,
+    ReturnType<typeof createOpenAICompatible>
+  >();
   return {
     anthropic: () => {
       if (!anthropic) {
@@ -366,6 +381,19 @@ function createChatProviders(): ChatProviders {
         apiKey: requiredEnv('OPENROUTER_API_KEY'),
       });
       return openrouter;
+    },
+    openAICompatible: (config) => {
+      const key = `${config.provider}:${config.baseUrl}:${config.apiKey}`;
+      const existing = openAICompatible.get(key);
+      if (existing) return existing;
+      const provider = createOpenAICompatible({
+        name: config.displayName || config.modelId,
+        baseURL: config.baseUrl!,
+        apiKey: config.apiKey!,
+        includeUsage: true,
+      });
+      openAICompatible.set(key, provider);
+      return provider;
     },
   };
 }
@@ -974,7 +1002,9 @@ export async function handleAiChatRequest(req: Request) {
   });
   const {
     data: { user },
-  } = await supabaseClient.auth.getUser();
+  } = LOCAL_AUTH_ENABLED
+    ? { data: { user: localUser() } }
+    : await supabaseClient.auth.getUser();
 
   if (!user?.id || !user.email) {
     return jsonResponse({ error: 'Unauthorized' }, 401);
@@ -1009,28 +1039,30 @@ export async function handleAiChatRequest(req: Request) {
   // estimate the exact cost up front — chat is variable, and the billing
   // service drains the remainder to zero if the actual usage exceeds
   // what's left (see onFinish below).
-  try {
-    const status = await billing.getStatus(user.email);
-    if (status.tokens.total <= 0) {
-      return jsonResponse(
-        {
-          error: 'insufficient_tokens',
-          code: 'insufficient_tokens',
-          tokensRequired: 1,
-          tokensAvailable: 0,
-        },
-        402,
-      );
+  if (!LOCAL_AUTH_ENABLED) {
+    try {
+      const status = await billing.getStatus(user.email);
+      if (status.tokens.total <= 0) {
+        return jsonResponse(
+          {
+            error: 'insufficient_tokens',
+            code: 'insufficient_tokens',
+            tokensRequired: 1,
+            tokensAvailable: 0,
+          },
+          402,
+        );
+      }
+    } catch (error) {
+      logError(error, {
+        functionName: 'ai-chat',
+        statusCode: error instanceof BillingClientError ? error.status : 502,
+        userId: user.id,
+        conversationId: conversation.id,
+        additionalContext: { operation: 'billing_preflight' },
+      });
+      return jsonResponse({ error: 'Billing service unavailable' }, 503);
     }
-  } catch (error) {
-    logError(error, {
-      functionName: 'ai-chat',
-      statusCode: error instanceof BillingClientError ? error.status : 502,
-      userId: user.id,
-      conversationId: conversation.id,
-      additionalContext: { operation: 'billing_preflight' },
-    });
-    return jsonResponse({ error: 'Billing service unavailable' }, 503);
   }
 
   const tools =
@@ -1166,8 +1198,13 @@ export async function handleAiChatRequest(req: Request) {
   // `creative` conversations this is hardcoded to Sonnet regardless of
   // what the client picked — billing has to price the model that ran,
   // not the one the user requested.
+  const configuredModels =
+    conversation.type === 'parametric'
+      ? await loadModelConfigs(supabaseClient as never)
+      : [];
   const actualModelId = chatModel(conversation, rawBody.model);
-  const resolvedProvider = providerFor(actualModelId);
+  const actualModelConfig = resolveModelConfig(actualModelId, configuredModels);
+  const resolvedProvider = actualModelConfig.provider;
   const baseLogContext = {
     userId: user.id,
     conversationId: conversation.id,
@@ -1184,14 +1221,49 @@ export async function handleAiChatRequest(req: Request) {
   // fallback). The client never sends `thinking: true` today, so without this
   // the Anthropic thinking branch is dead code.
   const thinkingEnabled =
-    (rawBody.thinking ?? false) ||
+    ((rawBody.thinking ?? false) && actualModelConfig.supportsThinking) ||
     (resolvedProvider === 'anthropic' &&
       usesAdaptiveAnthropicThinking(actualModelId));
 
   let chatLanguageModel: LanguageModel;
   let chatProviderOptions: ProviderOptions | undefined;
   try {
-    const built = buildChatModel(actualModelId, providers, thinkingEnabled);
+    const built = buildConfiguredChatModel({
+      config: actualModelConfig,
+      providers,
+      thinking: thinkingEnabled,
+      thinkingBudget: THINKING_BUDGET_TOKENS,
+      anthropicProviderOptions: (modelId, thinkingBudget) => {
+        const adaptiveThinking = usesAdaptiveAnthropicThinking(modelId);
+        const hasCappedThinkingBudget =
+          thinkingBudget !== THINKING_BUDGET_TOKENS;
+        return {
+          anthropic: {
+            ...(adaptiveThinking
+              ? {
+                  thinking: {
+                    type: 'adaptive' as const,
+                    display: 'summarized' as const,
+                  },
+                  effort: hasCappedThinkingBudget ? 'low' : 'high',
+                }
+              : {
+                  thinking: {
+                    type: 'enabled' as const,
+                    budgetTokens: thinkingBudget,
+                  },
+                }),
+          },
+        };
+      },
+      googleProviderOptions: () => ({
+        google: {
+          thinkingConfig: {
+            includeThoughts: true,
+          },
+        },
+      }),
+    });
     chatLanguageModel = built.model;
     chatProviderOptions = built.providerOptions;
   } catch (error) {
@@ -1488,29 +1560,31 @@ export async function handleAiChatRequest(req: Request) {
               });
             }
 
-            try {
-              // Drains the user's remaining balance to zero if the
-              // request cost more than they had. The billing service
-              // accepts the partial deduction, writes an audit row as
-              // `<operation>_partial`, and the pre-flight gate above
-              // will block the next request. Not an error path —
-              // intentional terminal state. Runs after the persist above so
-              // its latency never delays the row the client is waiting on.
-              await billing.consume(user.email!, {
-                tokens: billingTokens,
-                operation:
-                  conversation.type === 'creative' ? 'chat' : 'parametric',
-                referenceId: responseMessage.id,
-              });
-            } catch (error) {
-              logError(error, {
-                functionName: 'ai-chat',
-                statusCode:
-                  error instanceof BillingClientError ? error.status : 502,
-                userId: user.id,
-                conversationId: conversation.id,
-                additionalContext: { operation: 'billing_consume' },
-              });
+            if (!LOCAL_AUTH_ENABLED) {
+              try {
+                // Drains the user's remaining balance to zero if the
+                // request cost more than they had. The billing service
+                // accepts the partial deduction, writes an audit row as
+                // `<operation>_partial`, and the pre-flight gate above
+                // will block the next request. Not an error path —
+                // intentional terminal state. Runs after the persist above so
+                // its latency never delays the row the client is waiting on.
+                await billing.consume(user.email!, {
+                  tokens: billingTokens,
+                  operation:
+                    conversation.type === 'creative' ? 'chat' : 'parametric',
+                  referenceId: responseMessage.id,
+                });
+              } catch (error) {
+                logError(error, {
+                  functionName: 'ai-chat',
+                  statusCode:
+                    error instanceof BillingClientError ? error.status : 502,
+                  userId: user.id,
+                  conversationId: conversation.id,
+                  additionalContext: { operation: 'billing_consume' },
+                });
+              }
             }
 
             // Only generate suggestions once the assistant has actually

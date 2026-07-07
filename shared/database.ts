@@ -34,6 +34,57 @@ export type Database = {
   };
   public: {
     Tables: {
+      ai_model_configs: {
+        Row: {
+          api_key: string | null;
+          base_url: string | null;
+          created_at: string;
+          description: string;
+          display_name: string;
+          enabled: boolean;
+          id: string;
+          model_id: string;
+          provider: Database['public']['Enums']['ai_model_provider'];
+          sort_order: number;
+          supports_thinking: boolean;
+          supports_tools: boolean;
+          supports_vision: boolean;
+          updated_at: string;
+        };
+        Insert: {
+          api_key?: string | null;
+          base_url?: string | null;
+          created_at?: string;
+          description?: string;
+          display_name: string;
+          enabled?: boolean;
+          id?: string;
+          model_id: string;
+          provider: Database['public']['Enums']['ai_model_provider'];
+          sort_order?: number;
+          supports_thinking?: boolean;
+          supports_tools?: boolean;
+          supports_vision?: boolean;
+          updated_at?: string;
+        };
+        Update: {
+          api_key?: string | null;
+          base_url?: string | null;
+          created_at?: string;
+          description?: string;
+          display_name?: string;
+          enabled?: boolean;
+          id?: string;
+          model_id?: string;
+          provider?: Database['public']['Enums']['ai_model_provider'];
+          sort_order?: number;
+          supports_thinking?: boolean;
+          supports_tools?: boolean;
+          supports_vision?: boolean;
+          updated_at?: string;
+        };
+        Relationships: [];
+      };
       conversations: {
         Row: {
           created_at: string | null;
@@ -297,6 +348,8 @@ export type Database = {
       [_ in never]: never;
     };
     Enums: {
+      ai_model_provider:
+        'anthropic' | 'google' | 'openrouter' | 'openai-compatible';
       'conversation-type': 'parametric' | 'creative';
       'generation-status': 'pending' | 'success' | 'failure';
       mesh_file_type: 'glb' | 'stl' | 'obj' | 'fbx';
@@ -321,12 +374,12 @@ export type Tables<
   DefaultSchemaTableNameOrOptions extends
     | keyof (DefaultSchema['Tables'] & DefaultSchema['Views'])
     | { schema: keyof DatabaseWithoutInternals },
-  TableName extends DefaultSchemaTableNameOrOptions extends {
+  TableName extends (DefaultSchemaTableNameOrOptions extends {
     schema: keyof DatabaseWithoutInternals;
   }
     ? keyof (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions['schema']]['Tables'] &
         DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions['schema']]['Views'])
-    : never = never,
+    : never) = never,
 > = DefaultSchemaTableNameOrOptions extends {
   schema: keyof DatabaseWithoutInternals;
 }
@@ -348,13 +401,12 @@ export type Tables<
 
 export type TablesInsert<
   DefaultSchemaTableNameOrOptions extends
-    | keyof DefaultSchema['Tables']
-    | { schema: keyof DatabaseWithoutInternals },
-  TableName extends DefaultSchemaTableNameOrOptions extends {
+    keyof DefaultSchema['Tables'] | { schema: keyof DatabaseWithoutInternals },
+  TableName extends (DefaultSchemaTableNameOrOptions extends {
     schema: keyof DatabaseWithoutInternals;
   }
     ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions['schema']]['Tables']
-    : never = never,
+    : never) = never,
 > = DefaultSchemaTableNameOrOptions extends {
   schema: keyof DatabaseWithoutInternals;
 }
@@ -373,13 +425,12 @@ export type TablesInsert<
 
 export type TablesUpdate<
   DefaultSchemaTableNameOrOptions extends
-    | keyof DefaultSchema['Tables']
-    | { schema: keyof DatabaseWithoutInternals },
-  TableName extends DefaultSchemaTableNameOrOptions extends {
+    keyof DefaultSchema['Tables'] | { schema: keyof DatabaseWithoutInternals },
+  TableName extends (DefaultSchemaTableNameOrOptions extends {
     schema: keyof DatabaseWithoutInternals;
   }
     ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions['schema']]['Tables']
-    : never = never,
+    : never) = never,
 > = DefaultSchemaTableNameOrOptions extends {
   schema: keyof DatabaseWithoutInternals;
 }
@@ -398,13 +449,12 @@ export type TablesUpdate<
 
 export type Enums<
   DefaultSchemaEnumNameOrOptions extends
-    | keyof DefaultSchema['Enums']
-    | { schema: keyof DatabaseWithoutInternals },
-  EnumName extends DefaultSchemaEnumNameOrOptions extends {
+    keyof DefaultSchema['Enums'] | { schema: keyof DatabaseWithoutInternals },
+  EnumName extends (DefaultSchemaEnumNameOrOptions extends {
     schema: keyof DatabaseWithoutInternals;
   }
     ? keyof DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions['schema']]['Enums']
-    : never = never,
+    : never) = never,
 > = DefaultSchemaEnumNameOrOptions extends {
   schema: keyof DatabaseWithoutInternals;
 }
@@ -417,11 +467,11 @@ export type CompositeTypes<
   PublicCompositeTypeNameOrOptions extends
     | keyof DefaultSchema['CompositeTypes']
     | { schema: keyof DatabaseWithoutInternals },
-  CompositeTypeName extends PublicCompositeTypeNameOrOptions extends {
+  CompositeTypeName extends (PublicCompositeTypeNameOrOptions extends {
     schema: keyof DatabaseWithoutInternals;
   }
     ? keyof DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions['schema']]['CompositeTypes']
-    : never = never,
+    : never) = never,
 > = PublicCompositeTypeNameOrOptions extends {
   schema: keyof DatabaseWithoutInternals;
 }

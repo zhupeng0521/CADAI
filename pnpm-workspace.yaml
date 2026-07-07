@@ -1,0 +1,8 @@
+allowBuilds:
+  '@google/genai': true
+  '@sentry/cli': true
+  core-js: true
+  protobufjs: true
+minimumReleaseAgeExclude:
+  - '@ai-sdk/openai-compatible@2.0.57'
+  - '@ai-sdk/provider-utils@4.0.36'

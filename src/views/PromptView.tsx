@@ -21,6 +21,8 @@ import * as Sentry from '@sentry/react';
 import { useProfile } from '@/services/profileService';
 import { useLayoutContext } from '@/contexts/LayoutContext';
 import { apiUrl } from '@/services/api';
+import { useParametricModelSelectorConfigs } from '@/services/modelConfigService';
+import { DEFAULT_PARAMETRIC_MODEL_ID } from '@shared/modelConfig';
 import {
   DefaultChatTransport,
   lastAssistantMessageIsCompleteWithToolCalls,
@@ -63,7 +65,11 @@ export function PromptView() {
 
   const [type, setType] = useState<'parametric' | 'creative'>('parametric');
 
-  const [model, setModel] = useState<Model>('google/gemini-3.1-pro-preview');
+  const parametricModels = useParametricModelSelectorConfigs();
+  const defaultParametricModel =
+    parametricModels[0]?.id ?? DEFAULT_PARAMETRIC_MODEL_ID;
+
+  const [model, setModel] = useState<Model>(defaultParametricModel);
 
   const handleTypeChange = (newType: 'parametric' | 'creative') => {
     setType(newType);
@@ -71,9 +77,17 @@ export function PromptView() {
     if (newType === 'creative') {
       setModel('quality');
     } else {
-      setModel('google/gemini-3.1-pro-preview');
+      setModel(defaultParametricModel);
     }
   };
+
+  useEffect(() => {
+    if (type !== 'parametric') return;
+    if (parametricModels.length === 0) return;
+    if (!parametricModels.some((config) => config.id === model)) {
+      setModel(parametricModels[0].id);
+    }
+  }, [model, parametricModels, type]);
 
   const [isLoaded, setIsLoaded] = useState(false);
   const isMobile = useIsMobile();

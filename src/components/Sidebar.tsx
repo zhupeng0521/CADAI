@@ -1,6 +1,14 @@
 import { useState } from 'react';
 import { Link, useNavigate } from '@tanstack/react-router';
-import { Menu, Plus, LogOut, Crown, Settings, LayoutGrid } from 'lucide-react';
+import {
+  Bot,
+  Menu,
+  Plus,
+  LogOut,
+  Crown,
+  Settings,
+  LayoutGrid,
+} from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import {
   Tooltip,
@@ -33,13 +41,14 @@ import { cn } from '@/lib/utils';
 import { Conversation, ConversationSettings } from '@shared/types';
 import { UserAvatar } from '@/components/chat/UserAvatar';
 import { useProfile } from '@/services/profileService';
+import { LOCAL_AUTH_ENABLED } from '@/config/localMode';
 
 interface SidebarProps {
   isSidebarOpen: boolean;
   setIsSidebarOpen: (open: boolean) => void;
 }
 
-type SidebarPath = '/' | '/history' | '/subscription';
+type SidebarPath = '/' | '/history' | '/subscription' | '/model-configs';
 
 function DesktopSidebar({ isSidebarOpen, setIsSidebarOpen }: SidebarProps) {
   const navigate = useNavigate();
@@ -198,6 +207,13 @@ function DesktopSidebar({ isSidebarOpen, setIsSidebarOpen }: SidebarProps) {
                 description: 'View past creations',
                 submenu: recentConversations,
               },
+              {
+                icon: Bot,
+                label: 'Model Configs',
+                href: '/model-configs' as const,
+                description: 'Configure AI providers',
+                submenu: undefined,
+              },
             ].map(({ icon: Icon, label, href, description, submenu }) => (
               <div key={label} className="space-y-1">
                 <ConditionalWrapper
@@ -353,49 +369,51 @@ function DesktopSidebar({ isSidebarOpen, setIsSidebarOpen }: SidebarProps) {
               </a>
             )}
 
-            <DropdownMenu>
-              <DropdownMenuTrigger asChild>
-                {renderUserSectionTrigger()}
-              </DropdownMenuTrigger>
-              <DropdownMenuContent
-                className="w-56"
-                align="end"
-                side={isMobile ? 'top' : 'right'}
-              >
-                <div className="flex items-center space-x-2 p-2">
-                  <div className="flex flex-col space-y-1">
-                    <p className="text-sm font-medium text-adam-text-primary">
-                      {profile?.full_name ||
-                        user?.email?.split('@')[0] ||
-                        'User'}
-                    </p>
-                    <p className="text-xs text-muted-foreground">
-                      {user?.email}
-                    </p>
+            {!LOCAL_AUTH_ENABLED && (
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  {renderUserSectionTrigger()}
+                </DropdownMenuTrigger>
+                <DropdownMenuContent
+                  className="w-56"
+                  align="end"
+                  side={isMobile ? 'top' : 'right'}
+                >
+                  <div className="flex items-center space-x-2 p-2">
+                    <div className="flex flex-col space-y-1">
+                      <p className="text-sm font-medium text-adam-text-primary">
+                        {profile?.full_name ||
+                          user?.email?.split('@')[0] ||
+                          'User'}
+                      </p>
+                      <p className="text-xs text-muted-foreground">
+                        {user?.email}
+                      </p>
+                    </div>
                   </div>
-                </div>
-                <DropdownMenuSeparator />
-                <DropdownMenuGroup className="text-adam-text-primary">
-                  <DropdownMenuItem asChild>
-                    <Link to="/settings" className="flex items-center">
-                      <Settings className="mr-2 h-4 w-4" />
-                      <span>Settings</span>
-                    </Link>
+                  <DropdownMenuSeparator />
+                  <DropdownMenuGroup className="text-adam-text-primary">
+                    <DropdownMenuItem asChild>
+                      <Link to="/settings" className="flex items-center">
+                        <Settings className="mr-2 h-4 w-4" />
+                        <span>Settings</span>
+                      </Link>
+                    </DropdownMenuItem>
+                    <DropdownMenuItem
+                      onClick={() => sidebarNavigate('/subscription')}
+                    >
+                      <Crown className="mr-2 h-4 w-4" />
+                      <span>Subscriptions</span>
+                    </DropdownMenuItem>
+                  </DropdownMenuGroup>
+                  <DropdownMenuSeparator />
+                  <DropdownMenuItem onClick={handleSignOut}>
+                    <LogOut className="mr-2 h-4 w-4 text-adam-text-primary" />
+                    <span className="text-adam-text-primary">Sign out</span>
                   </DropdownMenuItem>
-                  <DropdownMenuItem
-                    onClick={() => sidebarNavigate('/subscription')}
-                  >
-                    <Crown className="mr-2 h-4 w-4" />
-                    <span>Subscriptions</span>
-                  </DropdownMenuItem>
-                </DropdownMenuGroup>
-                <DropdownMenuSeparator />
-                <DropdownMenuItem onClick={handleSignOut}>
-                  <LogOut className="mr-2 h-4 w-4 text-adam-text-primary" />
-                  <span className="text-adam-text-primary">Sign out</span>
-                </DropdownMenuItem>
-              </DropdownMenuContent>
-            </DropdownMenu>
+                </DropdownMenuContent>
+              </DropdownMenu>
+            )}
           </div>
         </div>
       </div>

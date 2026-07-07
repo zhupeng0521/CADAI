@@ -64,6 +64,7 @@ import { useMeshFiles } from '@/contexts/MeshFilesContext';
 import { AnimatePresence, motion } from 'framer-motion';
 import { apiJson } from '@/services/api';
 import { z } from 'zod';
+import { useParametricModelSelectorConfigs } from '@/services/modelConfigService';
 
 const promptResponseSchema = z.object({ prompt: z.string().optional() });
 
@@ -492,6 +493,7 @@ function TextAreaChat({
   const meshFiles = useMeshFiles();
   const creativeModel =
     type === 'creative' && isCreativeModel(model) ? model : null;
+  const parametricModels = useParametricModelSelectorConfigs();
   const showPolygonControls = creativeModel
     ? shouldShowPolygonControls(creativeModel)
     : false;
@@ -656,8 +658,8 @@ function TextAreaChat({
     if (type === 'creative') {
       return CREATIVE_MODELS;
     }
-    return PARAMETRIC_MODELS;
-  }, [type]);
+    return parametricModels.length > 0 ? parametricModels : PARAMETRIC_MODELS;
+  }, [parametricModels, type]);
 
   // ------------------------------------------------------------
   // Placeholder – Typed-out Animation
