@@ -62,7 +62,7 @@ values (
   '00000000-0000-0000-0000-000000000000',
   'authenticated',
   'authenticated',
-  'local@cadam.dev',
+  'local@cadai.dev',
   '',
   now(),
   now(),

@@ -15,7 +15,7 @@ const COPY = {
 
 // Versioned so a redesign can re-surface the banner for users who dismissed an
 // older iteration (v3: Fusion logo, pink Adam mark, white CTA, refreshed
-// motion). Un-scoped: CADAM has no team/integration concept, so one key is enough.
+// motion). Un-scoped: CADAI has no team/integration concept, so one key is enough.
 const DISMISSED_KEY = 'adam-product-banner-dismissed:v3';
 
 // Dismissal lives in localStorage but is read through useSyncExternalStore so
@@ -60,7 +60,7 @@ function subscribeToDismissal(onChange: () => void): () => void {
 }
 
 /**
- * Announcement card on the CADAM home page inviting users up to the full Adam
+ * Announcement card on the CADAI home page inviting users up to the full Adam
  * product (https://adam.new). Floats in the space below the composer, shows
  * unless dismissed, then fades + slides + scales out and stays gone (persisted
  * in localStorage).

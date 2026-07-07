@@ -53,8 +53,8 @@ export function UpdatePasswordView() {
         <div className="rounded-lg bg-adam-bg-secondary-dark p-8 shadow-md">
           <div className="mb-4 flex flex-col items-center justify-center gap-2">
             <img
-              src={`${import.meta.env.BASE_URL}/cadam-logo.svg`}
-              alt="CADAM Logo"
+              src={`${import.meta.env.BASE_URL}/cadai-logo.svg`}
+              alt="CADAI Logo"
               className="h-8 w-auto"
             />
             <h1 className="text-2xl font-semibold text-white">

@@ -8,7 +8,7 @@ export const LOCAL_USER_ID =
   import.meta.env.VITE_LOCAL_USER_ID ?? '00000000-0000-4000-8000-000000000001';
 
 export const LOCAL_USER_EMAIL =
-  import.meta.env.VITE_LOCAL_USER_EMAIL ?? 'local@cadam.dev';
+  import.meta.env.VITE_LOCAL_USER_EMAIL ?? 'local@cadai.dev';
 
 export const LOCAL_USER_NAME =
   import.meta.env.VITE_LOCAL_USER_NAME ?? 'Local User';

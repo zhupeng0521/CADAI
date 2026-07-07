@@ -144,7 +144,7 @@ function DesktopSidebar({ isSidebarOpen, setIsSidebarOpen }: SidebarProps) {
               <div className="flex w-full">
                 <img
                   className="mx-auto h-8 w-full"
-                  src={`${import.meta.env.BASE_URL}/cadam-logo.svg`}
+                  src={`${import.meta.env.BASE_URL}/cadai-logo.svg`}
                   alt="Logo"
                 />
               </div>
@@ -288,7 +288,7 @@ function DesktopSidebar({ isSidebarOpen, setIsSidebarOpen }: SidebarProps) {
               <Tooltip>
                 <TooltipTrigger asChild>
                   <a
-                    href="https://github.com/Adam-CAD/CADAM"
+                    href="https://github.com/zhupeng0521/CADAI"
                     target="_blank"
                     rel="noopener noreferrer"
                   >
@@ -312,7 +312,7 @@ function DesktopSidebar({ isSidebarOpen, setIsSidebarOpen }: SidebarProps) {
             {/* GitHub Button - Expanded state */}
             {isSidebarOpen && (
               <a
-                href="https://github.com/Adam-CAD/CADAM"
+                href="https://github.com/zhupeng0521/CADAI"
                 target="_blank"
                 rel="noopener noreferrer"
               >

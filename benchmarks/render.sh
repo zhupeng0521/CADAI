@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 #
-# render.sh — turn a CADAM benchmark .scad into an orbiting GIF (and an optional
-# multi-view contact sheet for inspection). Mirrors how CADAM previews models in
+# render.sh — turn a CADAI benchmark .scad into an orbiting GIF (and an optional
+# multi-view contact sheet for inspection). Mirrors how CADAI previews models in
 # the browser: BOSL2/MCAD on the library path, color() parts preserved, a clean
 # orbit around the vertical axis.
 #

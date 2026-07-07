@@ -7,8 +7,8 @@ export function PrivacyPolicyView() {
         <div className="rounded-lg bg-adam-bg-secondary-dark p-8 shadow-md">
           <div className="mb-8 flex flex-col items-center justify-center">
             <img
-              src={`${import.meta.env.BASE_URL}/cadam-logo.svg`}
-              alt="CADAM Logo"
+              src={`${import.meta.env.BASE_URL}/cadai-logo.svg`}
+              alt="CADAI Logo"
               className="mb-4 h-8 w-auto"
             />
             <h1 className="text-center text-3xl font-semibold text-white">

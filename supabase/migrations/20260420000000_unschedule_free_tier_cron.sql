@@ -1,5 +1,5 @@
 -- Unschedule the free-tier cron. adam-billing now owns free-tier refreshes
--- (it runs its own /v1/cron/refresh-free-tier against its own DB), so CADAM's
+-- (it runs its own /v1/cron/refresh-free-tier against its own DB), so CADAI's
 -- reset_free_tier_tokens() no longer needs to fire. The function itself is
 -- preserved for now as part of the deferred-drop plan; a follow-up migration
 -- will drop the billing tables/functions after adam-billing is stable.

@@ -526,7 +526,7 @@ function AssistantBubble({
 
           if (part.type === 'reasoning') {
             if (!part.text) return null;
-            // CADAM-tailored wrapper around ai-elements' Reasoning primitive
+            // CADAI-tailored wrapper around ai-elements' Reasoning primitive
             // — adds a capped-height scroll body with auto-pin-to-bottom
             // while the model is still streaming reasoning tokens.
             return (

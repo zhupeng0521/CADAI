@@ -6,7 +6,7 @@ export const LOCAL_AUTH_ENABLED = env('LOCAL_AUTH_ENABLED') !== 'false';
 export const LOCAL_USER_ID =
   env('LOCAL_USER_ID') || '00000000-0000-4000-8000-000000000001';
 
-export const LOCAL_USER_EMAIL = env('LOCAL_USER_EMAIL') || 'local@cadam.dev';
+export const LOCAL_USER_EMAIL = env('LOCAL_USER_EMAIL') || 'local@cadai.dev';
 
 export const LOCAL_USER_NAME = env('LOCAL_USER_NAME') || 'Local User';
 

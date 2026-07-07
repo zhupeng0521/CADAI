@@ -563,7 +563,9 @@ function usdCostFromUsage(modelId: string, usage: LanguageModelUsage): number {
 }
 
 function billingMultiplier(): number {
-  const raw = Number(env('CADAM_BILLING_MULTIPLIER'));
+  const raw = Number(
+    env('CADAI_BILLING_MULTIPLIER') || env('CADAM_BILLING_MULTIPLIER'),
+  );
   return Number.isFinite(raw) && raw > 0 ? raw : 1;
 }
 
@@ -833,7 +835,7 @@ function creativeTools({
       ...chatTools.create_mesh,
       execute: async (input: AppTools['create_mesh']['input']) => {
         const response = await handleMeshRequest(
-          new Request(new URL('/cadam/api/mesh', req.url), {
+          new Request(new URL('/cadai/api/mesh', req.url), {
             method: 'POST',
             headers: {
               'Content-Type': 'application/json',

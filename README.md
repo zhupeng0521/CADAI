@@ -1,6 +1,6 @@
 <div align="center">
-  <a href="https://adam.new/cadam">
-    <img src="./public/cadam-launch.gif" alt="CADAM — text-to-CAD live demo" width="100%">
+  <a href="https://adam.new/cadai">
+    <img src="./public/cadai-launch.gif" alt="CADAI — text-to-CAD live demo" width="100%">
   </a>
 </div>
 
@@ -8,7 +8,7 @@
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="./public/Github-Banner-Dark.png">
     <source media="(prefers-color-scheme: light)" srcset="./public/Github-Banner-Light.png">
-    <img src="./public/Github-Banner-Light.png" alt="CADAM Banner" width="100%"/>
+    <img src="./public/Github-Banner-Light.png" alt="CADAI Banner" width="100%"/>
   </picture>
 </div>
 
@@ -16,8 +16,8 @@
 
 <div align="center">
 
-[![Stars](https://img.shields.io/github/stars/Adam-CAD/cadam?style=social&logo=github)](https://github.com/Adam-CAD/cadam/stargazers)
-[![Forks](https://img.shields.io/github/forks/Adam-CAD/CADAM?style=flat)](https://github.com/Adam-CAD/CADAM/network)
+[![Stars](https://img.shields.io/github/stars/zhupeng0521/CADAI?style=social&logo=github)](https://github.com/zhupeng0521/CADAI/stargazers)
+[![Forks](https://img.shields.io/github/forks/zhupeng0521/CADAI?style=flat)](https://github.com/zhupeng0521/CADAI/network)
 [![License: GPL v3](https://img.shields.io/badge/License-GPLv3-blue.svg?style=flat)](https://www.gnu.org/licenses/gpl-3.0)
 [![Node.js](https://img.shields.io/badge/Node.js-20.19%2B%20%7C%2022.12%2B-green.svg?style=flat&logo=node.js&logoColor=white)](https://nodejs.org/)
 [![React](https://img.shields.io/badge/React-19.1-61DAFB.svg?style=flat&logo=react&logoColor=black)](https://reactjs.org/)
@@ -35,7 +35,7 @@
 
 ## 🌐 Try it live
 
-**👉 [adam.new/cadam](https://adam.new/cadam)**. Generate a CAD model in seconds, right in your browser. No install required.
+**👉 [adam.new/cadai](https://adam.new/cadai)**. Generate a CAD model in seconds, right in your browser. No install required.
 
 ## ✨ Features
 
@@ -58,11 +58,11 @@
 
 ## 📺 Screenshots
 
-<img src="./public/screenshot-2.jpeg" alt="CADAM Screenshot 2" />
+<img src="./public/screenshot-2.jpeg" alt="CADAI Screenshot 2" />
 
 ## 🧪 Benchmarks
 
-A showcase of what CADAM builds from a single plain-language description — from full multi-part machines down to clean parametric parts. Each model below started from the prompt shown and came out as fully parametric OpenSCAD, ready to export as `.STL`, `.SCAD`, or `.DXF`. The source and a short write-up for each live in [`benchmarks/`](benchmarks/); the orbiting previews are rendered with [`benchmarks/render.sh`](benchmarks/render.sh).
+A showcase of what CADAI builds from a single plain-language description — from full multi-part machines down to clean parametric parts. Each model below started from the prompt shown and came out as fully parametric OpenSCAD, ready to export as `.STL`, `.SCAD`, or `.DXF`. The source and a short write-up for each live in [`benchmarks/`](benchmarks/); the orbiting previews are rendered with [`benchmarks/render.sh`](benchmarks/render.sh).
 
 ### Complex machines & assemblies
 
@@ -162,8 +162,8 @@ A showcase of what CADAM builds from a single plain-language description — fro
 
 ```bash
 # Clone the repository
-git clone https://github.com/Adam-CAD/CADAM.git
-cd CADAM
+git clone https://github.com/zhupeng0521/CADAI.git
+cd CADAI
 
 # Install dependencies
 npm install
@@ -207,13 +207,13 @@ npm run dev
   BILLING_SERVICE_KEY="<Test Billing Service Key>"
   ENVIRONMENT="local"
   ADAM_URL="<Adam URL or dev URL>" # Checkout and portal redirect target
-  WEBHOOK_BASE_URL="<Public TanStack App URL>" # Your app URL for /cadam/api callbacks
+  WEBHOOK_BASE_URL="<Public TanStack App URL>" # Your app URL for /cadai/api callbacks
   NGROK_URL="<NGROK URL>" # Optional local Supabase Storage tunnel for provider-readable signed URLs
   ```
 
 ## 🌐 Setting Up ngrok for Local Development
 
-CADAM uses public URLs for provider callbacks and local signed storage URLs:
+CADAI uses public URLs for provider callbacks and local signed storage URLs:
 
 1. Install ngrok if you haven't already:
 
@@ -266,7 +266,7 @@ npm run dev
 
 ## 🤝 Contributing
 
-If you have a suggestion that would make this better, please fork the repo and create a pull request. You can also [open an issue](https://github.com/Adam-CAD/CADAM/issues).
+If you have a suggestion that would make this better, please fork the repo and create a pull request. You can also [open an issue](https://github.com/zhupeng0521/CADAI/issues).
 
 See the [CONTRIBUTING.md](CONTRIBUTING.md) for instructions and [code of conduct](CODE_OF_CONDUCT.md).
 
@@ -297,21 +297,21 @@ Components and attributions:
 
 <div align="center">
 
-<a href="https://www.repostars.dev/?repos=Adam-CAD%2FCADAM&theme=forest">
-  <img src="https://www.repostars.dev/api/embed?repo=Adam-CAD/CADAM&theme=forest" alt="CADAM Star History" width="700"/>
+<a href="https://www.repostars.dev/?repos=zhupeng0521%2FCADAI&theme=forest">
+  <img src="https://www.repostars.dev/api/embed?repo=zhupeng0521/CADAI&theme=forest" alt="CADAI Star History" width="700"/>
 </a>
 
-<sub>Live chart by <a href="https://www.repostars.dev/?repos=Adam-CAD%2FCADAM&theme=forest">RepoStars</a> — click for the interactive version.</sub>
+<sub>Live chart by <a href="https://www.repostars.dev/?repos=zhupeng0521%2FCADAI&theme=forest">RepoStars</a> — click for the interactive version.</sub>
 
 </div>
 
 ---
 
 <div align="center">
-  
-**⭐ If you find CADAM useful, please consider giving it a star!**
 
-[![Stars](https://img.shields.io/github/stars/Adam-CAD/cadam?style=social&logo=github)](https://github.com/Adam-CAD/cadam/stargazers)
+**⭐ If you find CADAI useful, please consider giving it a star!**
+
+[![Stars](https://img.shields.io/github/stars/zhupeng0521/CADAI?style=social&logo=github)](https://github.com/zhupeng0521/CADAI/stargazers)
 
 Made with 💙 for the 3D printing and CAD community
 
